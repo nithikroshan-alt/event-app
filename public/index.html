@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Event Registration Page</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 2rem;
+            background: #f9f9f9;
+        }
+        
+        form {
+            max-width: 400px;
+            margin: auto;
+            background: #fff;
+            padding: 20px;
+            border-radius: 5px;
+            box-shadow: 0 0 5px rgba(0, 0, 0, 0.1);
+        }
+        
+        input,
+        button {
+            width: 100%;
+            padding: 10px;
+            margin-top: 10px;
+            border: 1px solid #ccc;
+            border-radius: 5px;
+        }
+        
+        button {
+            background: #4CAF50;
+            color: white;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        
+        button:hover {
+            background: #45a049;
+        }
+        
+        .success {
+            color: green;
+            text-align: center;
+            margin-top: 15px;
+        }
+        
+        .error {
+            color: red;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+    <h2 style="text-align:center;">Register for the Event</h2>
+    <form id="registrationForm">
+        <input type="text" id="name" placeholder="Enter your name" required />
+        <input type="email" id="email" placeholder="Enter your email" required />
+        <button type="submit">Register</button>
+        <div id="message"></div>
+    </form>
+
+    <p style="text-align:center; margin-top:20px;">
+        <a href="view.html">View Registrations</a>
+    </p>
+
+    <script>
+        const form = document.getElementById("registrationForm");
+        const messageDiv = document.getElementById("message");
+
+        form.addEventListener("submit", async(e) => {
+            e.preventDefault();
+
+            const name = document.getElementById("name").value.trim();
+            const email = document.getElementById("email").value.trim();
+
+            if (!name || !email) {
+                messageDiv.innerHTML = '<p class="error">All fields are required.</p>';
+                return;
+            }
+
+            try {
+                const res = await fetch("/register", { // relative path works
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    body: JSON.stringify({
+                        name,
+                        email
+                    })
+                });
+
+                if (res.ok) {
+                    messageDiv.innerHTML = '<p class="success">✅ Registration successful!</p>';
+                    form.reset();
+                } else {
+                    messageDiv.innerHTML = '<p class="error">❌ Something went wrong, try again.</p>';
+                }
+            } catch (err) {
+                console.error(err);
+                messageDiv.innerHTML = '<p class="error">⚠️ Server unreachable.</p>';
+            }
+        });
+    </script>
+</body>
+
+</html>
